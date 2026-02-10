@@ -1,8 +1,11 @@
 'use client'
 import React, { useState, useEffect } from 'react'
+import Link from 'next/link'
+import { useAuth } from '@/components/providers/AuthProvider'
 
 export function Navbar() {
     const [scrolled, setScrolled] = useState(false)
+    const { user, signOut } = useAuth()
 
     useEffect(() => {
         const handleScroll = () => {
@@ -19,7 +22,7 @@ export function Navbar() {
         >
             <div className="container mx-auto px-4 h-16 flex items-center justify-between">
                 {/* Logo Area */}
-                <div className="flex items-center gap-2 cursor-pointer group">
+                <Link href="/" className="flex items-center gap-2 cursor-pointer group">
                     <div className="relative w-8 h-8 flex items-center justify-center">
                         <svg
                             width="24"
@@ -35,7 +38,7 @@ export function Navbar() {
                         </svg>
                     </div>
                     <span className="text-white font-bold text-xl tracking-tight">Nailart AI</span>
-                </div>
+                </Link>
 
                 {/* Center Links */}
                 <div className="hidden md:flex items-center gap-8">
@@ -52,9 +55,30 @@ export function Navbar() {
                 </div>
 
                 {/* Right CTA */}
-                <button className="px-5 py-2 bg-white text-black text-sm font-bold rounded-full hover:shadow-[0_0_20px_rgba(255,255,255,0.3)] hover:scale-105 transition-all duration-300">
-                    Get Started
-                </button>
+                {user ? (
+                    <div className="flex items-center gap-4">
+                        {user.user_metadata.avatar_url && (
+                            <img
+                                src={user.user_metadata.avatar_url}
+                                alt={user.user_metadata.full_name || "User"}
+                                className="w-8 h-8 rounded-full border border-white/20"
+                            />
+                        )}
+                        <button
+                            onClick={() => signOut()}
+                            className="text-sm text-gray-300 hover:text-white transition-colors"
+                        >
+                            Sign Out
+                        </button>
+                    </div>
+                ) : (
+                    <Link
+                        href="/auth"
+                        className="px-5 py-2 bg-white text-black text-sm font-bold rounded-full hover:shadow-[0_0_20px_rgba(255,255,255,0.3)] hover:scale-105 transition-all duration-300"
+                    >
+                        Get Started
+                    </Link>
+                )}
             </div>
         </nav>
     )
